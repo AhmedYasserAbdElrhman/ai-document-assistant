@@ -1,0 +1,3 @@
+Extract the document title
+Write a short summary
+List key points as bullet points
