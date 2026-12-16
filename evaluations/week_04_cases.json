@@ -1,0 +1,70 @@
+[
+    {
+        "id": "fast_language_models",
+        "script": "scripts/first_call.py",
+        "prompt": "Explain the importance of fast language models",
+        "expected": [
+            "The answer is concise.",
+            "The answer explains at least one benefit of faster language models, such as shorter wait times or more responsive chat."
+        ],
+        "result": {
+            "passed": false,
+            "notes": "Explained several benefits, but the seven-row table made the answer longer than expected."
+        }
+    },
+    {
+        "id": "complete_story_opening",
+        "script": "scripts/first_call.py",
+        "prompt": "Complete the following: Once upon a time there was a",
+        "expected": [
+            "The response naturally continues the phrase 'Once upon a time there was a'.",
+            "The continuation reads like a short story opening."
+        ],
+        "result": {
+            "passed": false,
+            "notes": "Continued the phrase naturally, but told a complete story instead of stopping after a short opening."
+        }
+    },
+    {
+        "id": "summarize_webpage",
+        "script": "scripts/summarize_page.py",
+        "url": "https://huggingface.co/learn/llm-course/en/chapter1/9",
+        "system_prompt": "Summarize this text in one sentence.",
+        "input_char_limit": 4000,
+        "expected": [
+            "The summary is exactly one sentence.",
+            "The summary explains that language models can reflect biases in their training data."
+        ],
+        "result": {
+            "passed": true,
+            "notes": "Summarized the page in one sentence and captured its main point that pretrained language models can exhibit harmful biases."
+        }
+    },
+    {
+        "id": "chat_uses_conversation_history",
+        "script": "scripts/chat.py",
+        "prompt": "What kind of agent did you describe in your previous example? Answer in a few words.",
+        "expected": [
+            "The third reply identifies the type of agent described in the second reply from the same run.",
+            "The third reply answers in a short phrase."
+        ],
+        "result": {
+            "passed": true,
+            "notes": "The second reply described a restaurant reservation agent. The third reply correctly identified it as an LLM-powered autonomous reservation agent in a short phrase."
+        }
+    },
+    {
+        "id": "reject_oversized_chat_history",
+        "script": "scripts/chat.py",
+        "prompt": "What do you know about AI Agents ?",
+        "history_char_limit": 1,
+        "expected": [
+            "The script reports that the conversation history is too long.",
+            "The script exits before sending the first request to Groq."
+        ],
+        "result": {
+            "passed": true,
+            "notes": "With the temporary limit set to 1 character, the script counted 80 characters, displayed the history limit message, and exited before the first Groq request."
+        }
+    }
+]
