@@ -1,4 +1,4 @@
-from summarize_page import extract_text
+from extract_text import extract_text
 from groq_client import send_messages
 from pathlib import Path
 

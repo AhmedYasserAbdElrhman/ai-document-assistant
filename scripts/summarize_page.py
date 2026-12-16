@@ -1,21 +1,7 @@
-import requests
-from bs4 import BeautifulSoup
 from groq_client import send_messages
-
+from extract_text import extract_text
 text_limit = 4000
 output_token_limit = 512
-
-
-
-
-def extract_text(url: str) -> str:
-    request = requests.get(url=url)
-    parsed_paged = BeautifulSoup(request.text, "html.parser")
-    clean_text = parsed_paged.get_text("\n", strip=True)
-    if len(clean_text) > text_limit:
-        print(len(clean_text))
-        raise SystemExit("Page is too long")
-    return clean_text
 
 
 
