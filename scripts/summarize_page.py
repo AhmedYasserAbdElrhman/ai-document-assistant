@@ -5,7 +5,7 @@ output_token_limit = 512
 
 
 
-page_text = extract_text("https://huggingface.co/learn/llm-course/en/chapter1/9")
+page_text = extract_text("https://huggingface.co/learn/llm-course/en/chapter1/9", text_limit)
 system_prompt = "Summarize the text in one sentence."
 system_message = {
     "role": "system",
