@@ -1,19 +1,22 @@
-from extract_text import extract_text
 from groq_client import send_messages
 from pathlib import Path
 
 project_root = Path(__file__).resolve().parent.parent
 prompt_path = project_root / "prompts" / "extract_document.txt"
+sample_path = project_root / "data" / "samples" / "workshop_registration.txt"
 instructions = prompt_path.read_text(encoding="utf-8")
-vauge_system_instructions = "Tell me about this document."
+use_examples = True  # False = zero-shot, True = few-shot
+
+if not use_examples:
+    instructions = instructions.split("\nExample 1:", maxsplit=1)[0]
+document_text = sample_path.read_text(encoding="utf-8")
 system_prompt = {
     "role": "system",
-    "content": vauge_system_instructions
+    "content": instructions
 }
-url = "https://papers.nips.cc/paper/7181-attention-is-all-you-need"
 user_prompt = {
     "role": "user",
-    "content": extract_text(url)
+    "content": document_text
 }
 messages = [
     system_prompt,
@@ -21,3 +24,4 @@ messages = [
 ]
 response = send_messages(messages, 512)
 print(response.choices[0].message.content)
+print(response.usage)
