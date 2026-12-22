@@ -1,6 +1,6 @@
 from groq_client import send_messages
 from pathlib import Path
-
+OUTPUT_TOKEN_LIMIT = 512
 project_root = Path(__file__).resolve().parent.parent
 prompt_path = project_root / "prompts" / "extract_document.txt"
 sample_path = project_root / "data" / "samples" / "workshop_registration.txt"
@@ -22,6 +22,6 @@ messages = [
     system_prompt,
     user_prompt
 ]
-response = send_messages(messages, 512)
+response = send_messages(messages, OUTPUT_TOKEN_LIMIT)
 print(response.choices[0].message.content)
 print(response.usage)
