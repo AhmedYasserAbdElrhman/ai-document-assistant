@@ -1,0 +1,6 @@
+Mobile App Release 2.4
+
+Version 2.4 adds offline access to saved articles and fixes a crash
+that occurred when opening large images.
+The update is available on iOS today. The Android release is planned
+for next week.
