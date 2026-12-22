@@ -1,3 +1,33 @@
 Extract the document title
 Write a short summary
 List key points as bullet points
+
+Example 1:
+
+Input:
+Bike Repair Room
+The bike repair room opens on Saturday. Visitors can borrow tools for free.
+
+Expected output:
+Document Title: Bike Repair Room
+Short Summary: The bike repair room opens on Saturday and offers free tool loans.
+Key Points:
+- Opens on Saturday.
+- Visitors can borrow tools for free.
+
+Example 2:
+
+Input:
+Al-morshdi marts
+Al-morshdi marts is Home mart, opens daily, from 9 am to 11 pm.
+Friday opens at 10 am, closes at same time.
+It has four floors, offering everything home needs.
+From flip-flops to air condtioners.
+
+Expected output:
+Document Title: Al-morshdi marts
+Short Summary: Al-morshdi marts is a four-floor home goods store that closes at 11 p.m. daily and opens an hour later on Fridays.
+Key Points:
+- Opens at 9 a.m. except on Fridays, when it opens at 10 a.m.
+- Closes at 11 p.m. every day.
+- Offers products ranging from flip-flops to air conditioners.
