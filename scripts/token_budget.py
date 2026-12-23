@@ -19,3 +19,17 @@ def calculate_reserved_tokens(
 ) -> int:
     total_budget = input_tokens + output_token_limit + safety_margin
     return total_budget
+
+def validate_token_budget(
+        total_reserved_tokens: int,
+        output_token_limit: int,
+        context_window: int,
+        max_output_tokens: int,
+        tokens_per_minute: int
+) -> bool:
+    condition1 = total_reserved_tokens <= context_window
+    condition2 = total_reserved_tokens <= tokens_per_minute
+    condition3 = output_token_limit <= max_output_tokens
+    return condition1 and condition2 and condition3
+
+
