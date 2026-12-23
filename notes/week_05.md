@@ -39,3 +39,125 @@ returned the three requested fields. The clearest improvement was in the
 library sample, where few-shot preserved a detail that zero-shot missed.
 Prompt and total tokens increased for every sample, even though completion
 tokens fell for two of them.
+
+## Day 3 — Context Construction & Token Budget Management
+
+### Objective
+
+Understand how to construct context, estimate token usage, and validate requests before sending them to an LLM.
+
+### Key Concepts
+
+**Context Construction**
+
+The context sent to the model includes system instructions, few-shot examples, document content, and message formatting overhead. Conversation history also contributes to the context when included.
+
+**Token Budget**
+
+A token budget defines how many tokens are allocated to a request, including the expected input, maximum output, and a safety margin.
+
+```text
+Total Reserved Tokens =
+    Estimated Input Tokens
+    + Reserved Output Tokens
+    + Safety Margin
+```
+
+**Model Limits**
+
+- Context Window: The maximum combined context capacity supported by the model.
+- Maximum Output Tokens: The maximum number of tokens the model can generate.
+
+**Rate Limits**
+
+Rate limits control API usage over specific time periods.
+
+- TPM: Tokens Per Minute.
+- TPD: Tokens Per Day.
+- RPM: Requests Per Minute.
+- RPD: Requests Per Day.
+
+A request can be within the model's context window but still exceed the API rate limits.
+
+### Implementation
+
+Created `groq_config.py` to centralize model configuration, token estimation settings, and the applicable limits.
+
+Created `token_budget.py` with three reusable functions:
+
+- `estimate_input_tokens()` — Estimates the input tokens, including message framing overhead.
+- `calculate_reserved_tokens()` — Calculates the total token budget, including output allocation and safety margin.
+- `validate_token_budget()` — Validates the request against the configured context window, maximum output tokens, and TPM limit.
+
+Integrated token budget validation into the document extraction flow before calling the Groq API.
+
+Invalid requests raise a local `ValueError` instead of being sent to the API.
+
+### Test Cases
+
+**Test 1 — API-Side Rejection**
+
+Sent an oversized request directly to Groq.
+
+- TPM limit: 8,000.
+- Requested tokens: 8,112.
+- Result: HTTP 413 — Rate Limit Exceeded.
+
+This demonstrated that a single request can exceed the TPM limit even when it fits within the model's context window.
+
+**Test 2 — Local Rejection**
+
+Repeated the original document content 200 times to simulate an oversized context.
+
+| Metric | Tokens |
+|---|---:|
+| Estimated Input | 9,252 |
+| Reserved Output | 512 |
+| Safety Margin | 256 |
+| Total Reserved | 10,020 |
+| TPM Limit | 8,000 |
+
+Result: Successfully rejected locally with a `ValueError` before reaching the API call.
+
+**Test 3 — Valid Request**
+
+Used the original Photography Workshop Registration document.
+
+| Metric | Estimated / Reserved | Actual |
+|---|---:|---:|
+| Input Tokens | 297 | 363 |
+| Output Tokens | 512 | 184 |
+| Safety Margin | 256 | — |
+| Total Tokens | 1,065 | 547 |
+
+Result: Validation passed, and the model successfully generated the expected structured response.
+
+### Key Findings
+
+- Estimated token counts may differ from actual API token counts.
+- The input estimation underestimated actual usage by 66 tokens in the valid request test.
+- A safety margin helps account for estimation differences but does not guarantee exact accuracy.
+- Reserved output tokens represent the maximum allowed generation, not actual consumption.
+- Model capacity and API rate limits are independent constraints.
+- Both valid and oversized requests were successfully tested.
+
+### Why Local Validation Matters
+
+- Prevents unnecessary API calls.
+- Reduces avoidable network latency.
+- Detects oversized requests early.
+- Provides predictable error handling.
+- Helps manage token budgets.
+- Improves application reliability.
+
+### Current Limitations
+
+The current implementation performs static validation against configured limits.
+
+It does not track remaining TPM, cumulative API usage, or dynamically changing rate limits.
+
+A request that passes local validation may still be rejected by the API.
+
+### Outcome
+
+Implemented and tested a reusable token budget validation mechanism that prevents oversized requests from reaching the LLM API while allowing valid requests to execute normally.
