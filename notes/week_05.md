@@ -161,3 +161,27 @@ A request that passes local validation may still be rejected by the API.
 ### Outcome
 
 Implemented and tested a reusable token budget validation mechanism that prevents oversized requests from reaching the LLM API while allowing valid requests to execute normally.
+
+## Day 4 — Define the Response Contract
+
+### Implementation
+- Created the DocumentExtraction Pydantic model.
+- Defined title as required but nullable.
+- Defined summary and key_points as required.
+- Enabled strict mode and forbidden extra fields.
+- Used model_validate_json() for local response validation.
+- Used model_json_schema() to generate the response schema.
+
+### Validation Results
+- Nullable title: accepted.
+- Missing title: rejected.
+- Extra fields: rejected.
+- Incorrect field types: rejected.
+- Malformed JSON: rejected.
+- Type coercion: accepted in lax mode and rejected in strict mode.
+
+### Observations
+- The current LLM response is plain text, so JSON validation
+  correctly rejects it.
+- The generated JSON Schema is not yet sent to Groq.
+- Schema-conforming output will be implemented on Day 5.
