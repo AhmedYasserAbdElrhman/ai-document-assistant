@@ -2,6 +2,9 @@ from groq_client import send_messages
 from pathlib import Path
 import token_budget
 import groq_config
+from pydantic import ValidationError
+import json
+from schemas.DocumentExtraction import DocumentExtraction
 
 OUTPUT_TOKEN_LIMIT = 512
 project_root = Path(__file__).resolve().parent.parent
@@ -37,6 +40,19 @@ if token_budget.validate_token_budget(
     tokens_per_minute=groq_config.TOKENS_PER_MINUTE
 ) is False:
     raise ValueError("Token budget exceeds the allowed limits.")
+
+schema = DocumentExtraction.model_json_schema()
+print(json.dumps(schema, indent=2))
+
+
 response = send_messages(messages, OUTPUT_TOKEN_LIMIT)
+try:
+    raw = response.choices[0].message.content
+    result = DocumentExtraction.model_validate_json(raw)
+except ValidationError as exc:
+    for err in exc.errors(include_input=False):
+        print(err)
+else:
+    print(result.model_dump())
 print(response.choices[0].message.content)
 print(response.usage)
