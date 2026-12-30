@@ -5,11 +5,12 @@ import groq_config
 from pydantic import ValidationError
 import json
 from schemas.DocumentExtraction import DocumentExtraction
-
+import schemas.local_validation
+from groq import APIError
 OUTPUT_TOKEN_LIMIT = 512
 project_root = Path(__file__).resolve().parent.parent
 prompt_path = project_root / "prompts" / "extract_document.txt"
-sample_path = project_root / "data" / "samples" / "workshop_registration.txt"
+sample_path = project_root / "data" / "samples" / "mobile_app_release.txt"
 instructions = prompt_path.read_text(encoding="utf-8")
 use_examples = True  # False = zero-shot, True = few-shot
 
@@ -68,18 +69,21 @@ if token_budget.validate_token_budget(
 
 
 
-response = send_messages(
+try:
+    response = send_messages(
     messages,
     OUTPUT_TOKEN_LIMIT,
     response_format=response_format,
-)
-try:
-    raw = response.choices[0].message.content
-    result = DocumentExtraction.model_validate_json(raw)
+    )
+    result = schemas.local_validation.validate_response(response)
 except ValidationError as exc:
     for err in exc.errors(include_input=False):
         print(err)
+except ValueError as val_error:
+    print(val_error)
+except APIError as api_error:
+    print(api_error)
 else:
+    print(response.choices[0].message.content)
     print(result.model_dump())
-print(response.choices[0].message.content)
-print(response.usage)
+    print(response.usage)
