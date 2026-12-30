@@ -28,10 +28,38 @@ messages = [
     system_prompt,
     user_prompt
 ]
-input_token_estimation = token_budget.estimate_input_tokens(messages, groq_config.MODEL_ENCODING, groq_config.MESSAGE_FRAMING_TOKENS)
+
+schema = DocumentExtraction.model_json_schema()
+response_format = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "document_extraction_schema",
+        "strict": True,
+        "schema": schema
+    }
+}
+print("Response format", json.dumps(response_format, indent=2))
+response_format_text = json.dumps(
+    response_format,
+    separators=(",", ":"),
+)
+response_format_tokens = token_budget.estimate_tokens_from(
+    response_format_text,
+    groq_config.MODEL_ENCODING,
+)
+message_token_estimation = token_budget.estimate_input_tokens(
+    messages,
+    groq_config.MODEL_ENCODING,
+    groq_config.MESSAGE_FRAMING_TOKENS,
+)
+input_token_estimation = (
+    message_token_estimation + response_format_tokens
+)
 total_reserved_tokens = token_budget.calculate_reserved_tokens(input_token_estimation, OUTPUT_TOKEN_LIMIT, groq_config.TOKEN_SAFETY_MARGIN)
-print("Input Token Estimation", input_token_estimation)
-print("Total", total_reserved_tokens)
+print("Message Token Estimation:", message_token_estimation)
+print("Response Format Tokens:", response_format_tokens)
+print("Input Token Estimation:", input_token_estimation)
+print("Total Reserved Tokens:", total_reserved_tokens)
 if token_budget.validate_token_budget(
     total_reserved_tokens=total_reserved_tokens,
     output_token_limit=OUTPUT_TOKEN_LIMIT,
@@ -41,8 +69,6 @@ if token_budget.validate_token_budget(
 ) is False:
     raise ValueError("Token budget exceeds the allowed limits.")
 
-schema = DocumentExtraction.model_json_schema()
-print(json.dumps(schema, indent=2))
 
 
 response = send_messages(messages, OUTPUT_TOKEN_LIMIT)
