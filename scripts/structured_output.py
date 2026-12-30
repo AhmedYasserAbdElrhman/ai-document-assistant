@@ -39,10 +39,7 @@ response_format = {
     }
 }
 print("Response format", json.dumps(response_format, indent=2))
-response_format_text = json.dumps(
-    response_format,
-    separators=(",", ":"),
-)
+response_format_text = json.dumps(response_format)
 response_format_tokens = token_budget.estimate_tokens_from(
     response_format_text,
     groq_config.MODEL_ENCODING,
@@ -71,7 +68,11 @@ if token_budget.validate_token_budget(
 
 
 
-response = send_messages(messages, OUTPUT_TOKEN_LIMIT)
+response = send_messages(
+    messages,
+    OUTPUT_TOKEN_LIMIT,
+    response_format=response_format,
+)
 try:
     raw = response.choices[0].message.content
     result = DocumentExtraction.model_validate_json(raw)
